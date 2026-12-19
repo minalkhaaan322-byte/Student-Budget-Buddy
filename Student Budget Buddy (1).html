@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student Budget Buddy</title>
+<meta name="claude:search" content="Student Budget Buddy is a budgeting dashboard for university students. Add expenses in PKR, set a monthly budget, track savings goals and get rule-based saving tips. Purple and blue dashboard with charts, similar to a personal finance tracker.">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:#f5f6ff;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:#1e1b4b}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pg{animation:up .35s ease}
+.card{background:#fff;border:1px solid #ede9fe;border-radius:1rem;box-shadow:0 1px 3px rgba(79,70,229,.06)}
+.hv{transition:transform .2s,box-shadow .2s}.hv:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(79,70,229,.14)}
+.in{width:100%;border:1px solid #ddd6fe;border-radius:.75rem;padding:.6rem .8rem;background:#fff;outline:none}
+.in:focus{border-color:#7c3aed;box-shadow:0 0 0 3px #ede9fe}
+</style></head>
+<body><div id="root"></div>
+<script>
+const{useState,useEffect,useMemo}=React,h=React.createElement;
+const el=t=>(c,...k)=>h(t,typeof c==='string'?{className:c}:c,...k);
+const d=el('div'),sp=el('span'),pp=el('p'),bt=el('button'),h3=el('h3'),tr=el('tr'),td=el('td');
+const IC={dash:'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',plus:'M12 5v14M5 12h14',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',wallet:'M20 12V8H6a2 2 0 0 1 0-4h12v4M4 6v12a2 2 0 0 0 2 2h14v-4M18 12a2 2 0 0 0 0 4h4v-4z',target:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0z',bulb:'M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',pen:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',warn:'M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',up:'M3 17l6-6 4 4 8-8M15 7h6v6',coin:'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'};
+const ic=(n,c='w-5 h-5')=>h('svg',{className:c,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},h('path',{d:IC[n]}));
+const CATS=['Food','Transport','Education','Shopping','Entertainment','Mobile & Internet','Other'];
+const COL=['#7c3aed','#3b82f6','#6366f1','#ec4899','#f59e0b','#06b6d4','#94a3b8'];
+const CC=Object.fromEntries(CATS.map((k,i)=>[k,COL[i]]));
+const fmt=n=>new Intl.NumberFormat('en-PK',{style:'currency',currency:'PKR',maximumFractionDigits:0}).format(n||0);
+const sum=(a,k='amount')=>a.reduce((t,x)=>t+x[k],0);
+const ymd=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const TODAY=ymd(new Date()),CM=TODAY.slice(0,7);
+const ago=n=>{const x=new Date();x.setDate(Math.max(1,x.getDate()-n));return ymd(x)};
+const mo=k=>{const x=new Date();x.setDate(1);x.setMonth(x.getMonth()-k);return ymd(x).slice(0,7)};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const E=(title,category,amount,n,m)=>({id:uid(),title,category,amount,date:m?mo(m)+'-10':ago(n),desc:''});
+const demo=()=>({budget:25000,expenses:[E('Lunch at canteen','Food',450,0),E('Careem to campus','Transport',600,1),E('Semester textbooks','Education',3500,3),E('Jazz internet package','Mobile & Internet',1200,4),E('Cinema night','Entertainment',1500,6),E('Winter hoodie','Shopping',2800,8),E('Weekly groceries','Food',2200,10),E('Monthly bus pass','Transport',1500,12),E('Food and snacks','Food',6500,0,1),E('Course materials','Education',4200,0,1),E('Transport','Transport',3000,0,1),E('Food and snacks','Food',7000,0,2),E('Shoes','Shopping',3500,0,2),E('Mobile package','Mobile & Internet',1200,0,2)],goals:[{id:uid(),name:'New laptop',target:80000,saved:22000},{id:uid(),name:'Emergency fund',target:20000,saved:5000}]});
+const K='sbb_v1';
+const load=()=>{try{const r=localStorage.getItem(K);if(r)return JSON.parse(r)}catch(e){}return demo()};
+const B1='px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-blue-500 text-white font-medium hover:opacity-90 active:scale-95 transition',B2='px-3 py-2 rounded-xl border border-violet-200 text-violet-700 hover:bg-violet-50 active:scale-95 transition';
+const Hd=(t,s)=>d('mb-6',h('h1',{className:'text-2xl md:text-3xl font-bold'},t),pp('text-slate-500',s));
+const Fd=(l,e,c)=>d(null,h('label',{className:'block text-sm font-medium mb-1'},l),c,e&&pp('text-xs text-red-500 mt-1',e));
+const Empty=(t,s)=>d('text-center py-10 text-slate-500',pp('font-medium text-violet-900',t),pp('text-sm',s));
+const Bar=({v})=>d('h-3 rounded-full bg-violet-100 overflow-hidden',d({className:'h-full rounded-full transition-all duration-700 '+(v>=100?'bg-red-500':v>=80?'bg-amber-500':'bg-gradient-to-r from-violet-500 to-blue-500'),style:{width:Math.min(100,v)+'%'}}));
+const Badge=k=>sp({className:'px-2 py-1 rounded-full text-xs font-medium whitespace-nowrap',style:{background:CC[k]+'22',color:CC[k]}},k);
+const Stat=(label,val,n,tone)=>d('card hv p-5 flex items-center gap-4',d('w-12 h-12 rounded-xl flex items-center justify-center text-white shrink-0 '+tone,ic(n,'w-6 h-6')),d(null,pp('text-sm text-slate-500',label),pp('text-xl font-bold',val)));
+
+function Donut({data}){const t=sum(data,'v'),C=2*Math.PI*40;let o=0;
+return h('svg',{viewBox:'0 0 100 100',className:'w-40 h-40 -rotate-90 shrink-0'},h('circle',{cx:50,cy:50,r:40,fill:'none',stroke:'#f3f0ff',strokeWidth:14}),...data.map(x=>{const l=x.v/t*C,e=h('circle',{key:x.k,cx:50,cy:50,r:40,fill:'none',stroke:x.c,strokeWidth:14,strokeDasharray:l+' '+(C-l),strokeDashoffset:-o},h('title',null,x.k+': '+fmt(x.v)));o+=l;return e}))}
+function Bars({ex}){const ms=[5,4,3,2,1,0].map(mo),v=ms.map(m=>sum(ex.filter(e=>e.date.startsWith(m)))),top=Math.max(...v,1);
+return h('svg',{viewBox:'0 0 300 140',className:'w-full'},...ms.map((m,i)=>{const hh=v[i]/top*95,x=i*50+10;return h('g',{key:m},h('rect',{x,y:110-hh,width:30,height:Math.max(hh,2),rx:6,fill:i===5?'#7c3aed':'#a5b4fc'},h('title',null,m+': '+fmt(v[i]))),h('text',{x:x+15,y:128,textAnchor:'middle',fontSize:10,fill:'#6b7280'},new Date(m+'-01').toLocaleString('en',{month:'short',timeZone:'UTC'})))}))}
+const Row=e=>d({className:'flex items-center justify-between py-3 border-b border-violet-50 last:border-0',key:e.id},d('flex items-center gap-3 min-w-0',d({className:'w-2.5 h-2.5 rounded-full shrink-0',style:{background:CC[e.category]}}),d('min-w-0',pp('font-medium truncate',e.title),pp('text-xs text-slate-500',e.category+' · '+e.date))),sp('font-semibold',fmt(e.amount)));
+
+function Dash({c}){const{st,mx,spent,left,saved,use,say,go}=c,[cf,setCf]=useState(false);
+const cat=CATS.map((k,i)=>({k,c:COL[i],v:sum(mx.filter(e=>e.category===k))})).filter(x=>x.v>0);
+const rec=[...st.expenses].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+return d(null,d('flex flex-wrap items-start justify-between gap-3',Hd('Dashboard','Your pocket money at a glance this month.'),d('flex gap-2',!st.expenses.length&&!st.goals.length&&bt({className:B2,onClick:()=>{c.setSt(demo());say('Sample data loaded.')}},'Load sample data'),bt({className:B2+(cf?' !border-red-300 !text-red-600':''),onClick:()=>{if(!cf){setCf(true);setTimeout(()=>setCf(false),3000);return}c.setSt({budget:0,expenses:[],goals:[]});setCf(false);say('Demo data cleared. You can start fresh!')}},cf?'Click again to confirm':'Clear demo data'))),
+d('grid sm:grid-cols-2 xl:grid-cols-4 gap-4',Stat('Monthly Budget',fmt(st.budget),'wallet','bg-violet-500'),Stat('Total Expenses',fmt(spent),'up','bg-blue-500'),Stat('Remaining Balance',fmt(left),'coin',left<0?'bg-red-500':'bg-indigo-500'),Stat('Total Savings',fmt(saved),'target','bg-fuchsia-500')),
+d('card p-5 mt-4',d('flex justify-between mb-2',h3('font-semibold','Budget usage'),sp('text-sm font-semibold',st.budget?use.toFixed(0)+'%':'No budget set')),h(Bar,{v:use}),use>=80&&st.budget>0&&pp('text-sm text-amber-600 mt-2','Heads up: you have used '+use.toFixed(0)+'% of your budget.')),
+d('grid lg:grid-cols-2 gap-4 mt-4',d('card p-5',h3('font-semibold mb-3','Spending by category'),cat.length?d('flex items-center gap-5 flex-wrap justify-center',h(Donut,{data:cat}),d('space-y-1 text-sm',...cat.map(x=>d({className:'flex items-center gap-2',key:x.k},d({className:'w-3 h-3 rounded-full',style:{background:x.c}}),x.k+' · '+fmt(x.v))))):Empty('No expenses this month','Add one to see your chart.')),
+d('card p-5',h3('font-semibold mb-3','Monthly spending'),h(Bars,{ex:st.expenses}))),
+d('card p-5 mt-4',d('flex justify-between items-center mb-2',h3('font-semibold','Recent transactions'),bt({className:'text-sm text-violet-600 hover:underline',onClick:()=>go('hist')},'View all')),rec.length?rec.map(Row):Empty('No transactions yet','Head to Add Expense to record your first one.')))}
+
+function ExpForm({init,onSave,onCancel,say}){const blank={title:'',amount:'',category:CATS[0],date:TODAY,desc:''},[f,setF]=useState(init||blank),[er,setEr]=useState({}),set=k=>e=>setF({...f,[k]:e.target.value});
+const go=ev=>{ev.preventDefault();const x={},a=Number(f.amount);if(!f.title.trim())x.title='Please enter a title.';if(!f.amount||!isFinite(a)||a<=0)x.amount='Enter an amount greater than 0.';if(!f.date)x.date='Pick a date.';setEr(x);if(Object.keys(x).length){say('Please fix the highlighted fields.',false);return}onSave({...f,title:f.title.trim(),amount:a});if(!init)setF(blank)};
+return h('form',{onSubmit:go,className:'grid sm:grid-cols-2 gap-4'},Fd('Expense title',er.title,h('input',{className:'in',value:f.title,onChange:set('title'),maxLength:60,placeholder:'e.g. Lunch at canteen'})),Fd('Amount (PKR)',er.amount,h('input',{className:'in',type:'number',min:0,step:1,value:f.amount,onChange:set('amount'),placeholder:'0'})),Fd('Category',null,h('select',{className:'in',value:f.category,onChange:set('category')},...CATS.map(k=>h('option',{key:k},k)))),Fd('Date',er.date,h('input',{className:'in',type:'date',value:f.date,onChange:set('date')})),d('sm:col-span-2',Fd('Description (optional)',null,h('textarea',{className:'in',rows:2,value:f.desc,onChange:set('desc'),maxLength:200}))),d('sm:col-span-2 flex gap-2',bt({className:B1,type:'submit'},init?'Save changes':'Add Expense'),onCancel&&bt({className:B2,type:'button',onClick:onCancel},'Cancel')))}
+
+function AddP({c}){return d(null,Hd('Add Expense','Record what you spent.'),d('card p-5 max-w-2xl',h(ExpForm,{say:c.say,onSave:e=>{c.up(x=>({expenses:[{...e,id:uid()},...x.expenses]}));c.say('Expense added: '+fmt(e.amount)+' for '+e.title+'.')}})))}
+
+function Hist({c}){const{st,up,say}=c,[q,setQ]=useState(''),[cat,setCat]=useState('All'),[ed,setEd]=useState(null),[cf,setCf]=useState(null);
+const rows=st.expenses.filter(e=>(cat==='All'||e.category===cat)&&(e.title+e.desc).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.date.localeCompare(a.date));
+return d(null,Hd('Transaction History','Search, filter, edit or delete your expenses.'),
+ed&&d('card p-5 mb-4',h3('font-semibold mb-3','Edit expense'),h(ExpForm,{key:ed.id,init:ed,say,onCancel:()=>setEd(null),onSave:n=>{up(x=>({expenses:x.expenses.map(e=>e.id===ed.id?{...e,...n}:e)}));setEd(null);say('Expense updated.')}})),
+d('card p-5',d('flex flex-wrap gap-3 mb-4',h('input',{className:'in sm:!w-64',placeholder:'Search expenses…',value:q,onChange:e=>setQ(e.target.value)}),h('select',{className:'in sm:!w-52',value:cat,onChange:e=>setCat(e.target.value)},...['All',...CATS].map(k=>h('option',{key:k},k)))),
+rows.length?d('overflow-x-auto',h('table',{className:'w-full text-sm'},h('thead',null,tr('text-left text-slate-500 border-b border-violet-100',...['Title','Category','Date','Amount',''].map((t,i)=>h('th',{key:i,className:'py-2 pr-3 font-medium '+(i===3?'text-right':'')},t)))),h('tbody',null,...rows.map(e=>h('tr',{key:e.id,className:'border-b border-violet-50 hover:bg-violet-50/50 transition'},td('py-3 pr-3 font-medium',e.title,e.desc&&pp('text-xs font-normal text-slate-500',e.desc)),td('pr-3',Badge(e.category)),td('pr-3 whitespace-nowrap',e.date),td('pr-3 text-right font-semibold whitespace-nowrap',fmt(e.amount)),td('text-right whitespace-nowrap',bt({className:'p-2 text-violet-600 hover:bg-violet-100 rounded-lg',title:'Edit',onClick:()=>{setEd(e);window.scrollTo({top:0,behavior:'smooth'})}},ic('pen','w-4 h-4')),bt({className:'p-2 rounded-lg hover:bg-red-50 '+(cf===e.id?'text-white !bg-red-500 text-xs':'text-red-500'),title:'Delete',onClick:()=>{if(cf===e.id){up(x=>({expenses:x.expenses.filter(y=>y.id!==e.id)}));setCf(null);say('Expense deleted.')}else{setCf(e.id);setTimeout(()=>setCf(null),3000)}}},cf===e.id?'Sure?':ic('trash','w-4 h-4')))))))):Empty(st.expenses.length?'No matching expenses':'No expenses yet','Try a different search or category, or add a new expense.')))}
+
+function Budget({c}){const{st,up,say,spent,left,use}=c,[v,setV]=useState(st.budget?String(st.budget):'');
+const save=ev=>{ev.preventDefault();const n=Number(v);if(!v||!isFinite(n)||n<=0){say('Enter a budget greater than 0.',false);return}up(()=>({budget:n}));say('Monthly budget set to '+fmt(n)+'.')};
+return d(null,Hd('Monthly Budget','Set a limit and keep an eye on it.'),d('grid lg:grid-cols-2 gap-4',d('card p-5',h('form',{onSubmit:save,className:'space-y-3'},Fd('Monthly budget (PKR)',null,h('input',{className:'in',type:'number',min:0,value:v,onChange:e=>setV(e.target.value),placeholder:'e.g. 25000'})),bt({className:B1,type:'submit'},'Save budget'))),
+d('card p-5',st.budget?d(null,d('flex justify-between mb-2',sp('text-sm text-slate-500','Spent '+fmt(spent)),sp('text-sm font-semibold',use.toFixed(0)+'%')),h(Bar,{v:use}),d('grid grid-cols-2 gap-3 mt-4',d('rounded-xl bg-violet-50 p-3',pp('text-xs text-slate-500','Total spending'),pp('font-bold',fmt(spent))),d('rounded-xl bg-blue-50 p-3',pp('text-xs text-slate-500','Remaining'),pp('font-bold '+(left<0?'text-red-600':''),fmt(left)))),use>=80&&d('mt-4 flex gap-2 rounded-xl p-3 text-sm '+(use>=100?'bg-red-50 text-red-700':'bg-amber-50 text-amber-700'),ic('warn','w-5 h-5 shrink-0'),use>=100?'You are over budget this month. Pause non-essential spending.':'Warning: you have reached '+use.toFixed(0)+'% of your budget.')):Empty('No budget yet','Set your monthly pocket money to start tracking.'))))}
+
+function Goal({g,c}){const[a,setA]=useState(''),[cf,setCf]=useState(false),pc=Math.min(100,g.saved/g.target*100);
+const add=()=>{const n=Number(a);if(!a||!isFinite(n)||n<=0){c.say('Enter a savings amount greater than 0.',false);return}c.up(x=>({goals:x.goals.map(y=>y.id===g.id?{...y,saved:y.saved+n}:y)}));setA('');c.say('Added '+fmt(n)+' to '+g.name+'!')};
+return d('card hv p-5',d('flex justify-between items-start',h3('font-semibold',g.name),bt({className:'text-xs '+(cf?'text-white bg-red-500 px-2 py-1 rounded-lg':'text-red-500 p-1'),onClick:()=>{if(cf){c.up(x=>({goals:x.goals.filter(y=>y.id!==g.id)}));c.say('Goal deleted.')}else{setCf(true);setTimeout(()=>setCf(false),3000)}}},cf?'Confirm delete':ic('trash','w-4 h-4'))),pp('text-sm text-slate-500 mb-2',fmt(g.saved)+' of '+fmt(g.target)),h(Bar,{v:pc}),pp('text-sm font-semibold mt-1 mb-3',pc.toFixed(0)+'%'+(pc>=100?' · Goal reached! 🎉':'')),d('flex gap-2',h('input',{className:'in',type:'number',min:0,placeholder:'Add savings',value:a,onChange:e=>setA(e.target.value)}),bt({className:B1+' whitespace-nowrap',onClick:add},'Add')))}
+function Goals({c}){const[f,setF]=useState({name:'',target:'',saved:''}),set=k=>e=>setF({...f,[k]:e.target.value});
+const go=ev=>{ev.preventDefault();const t=Number(f.target),s=Number(f.saved||0);if(!f.name.trim()||!isFinite(t)||t<=0){c.say('Give your goal a name and a target above 0.',false);return}if(!isFinite(s)||s<0||s>t){c.say('Saved amount must be between 0 and the target.',false);return}c.up(x=>({goals:[...x.goals,{id:uid(),name:f.name.trim(),target:t,saved:s}]}));setF({name:'',target:'',saved:''});c.say('Savings goal created!')};
+return d(null,Hd('Savings Goals','Save up for what matters.'),d('card p-5 mb-4',h('form',{onSubmit:go,className:'grid sm:grid-cols-4 gap-3 items-end'},Fd('Goal name',null,h('input',{className:'in',value:f.name,onChange:set('name'),maxLength:40,placeholder:'e.g. New phone'})),Fd('Target (PKR)',null,h('input',{className:'in',type:'number',min:0,value:f.target,onChange:set('target')})),Fd('Already saved',null,h('input',{className:'in',type:'number',min:0,value:f.saved,onChange:set('saved'),placeholder:'0'})),bt({className:B1,type:'submit'},'Create goal'))),
+c.st.goals.length?d('grid md:grid-cols-2 gap-4',...c.st.goals.map(g=>h(Goal,{key:g.id,g,c}))):d('card p-5',Empty('No savings goals yet','Create your first goal above.')))}
+
+function Tips({c}){const{mx,spent,use,st,saved}=c,T=[],cs=k=>sum(mx.filter(e=>e.category===k)),sh=k=>spent?cs(k)/spent*100:0,P=k=>sh(k).toFixed(0)+'%';
+if(!st.budget)T.push(['blue','Set a monthly budget','A clear limit is the easiest way to avoid running out of pocket money before month end.']);
+if(use>=100)T.push(['red','You are over budget','Pause non-essential spending and review your biggest category for quick cuts.']);else if(use>=80)T.push(['amber','You are close to your limit','You have used '+use.toFixed(0)+'% of your budget. Plan the remaining days carefully.']);else if(st.budget&&spent>0)T.push(['green','You are on track','Only '+use.toFixed(0)+'% of your budget is used. Move any leftover into a savings goal.']);
+if(sh('Food')>30)T.push(['violet','Food is '+P('Food')+' of spending','Cook or pack lunch a few days a week and buy groceries in bulk.']);
+if(sh('Transport')>20)T.push(['violet','Transport is '+P('Transport')+' of spending','Try carpooling with classmates or a monthly bus pass instead of ride-hailing.']);
+if(sh('Entertainment')>15)T.push(['violet','Entertainment is '+P('Entertainment'),'Look for free campus events and share streaming subscriptions with friends.']);
+if(sh('Shopping')>20)T.push(['violet','Shopping is '+P('Shopping'),'Wait 48 hours before non-essential purchases and compare prices first.']);
+if(sh('Mobile & Internet')>10)T.push(['violet','Mobile & Internet is '+P('Mobile & Internet'),'Compare monthly packages and use campus Wi-Fi where possible.']);
+if(sh('Education')>40)T.push(['green','Education is your biggest spend','That is a good investment. Look for used books, PDFs and library copies to cut costs.']);
+if(!st.goals.length)T.push(['blue','Start a savings goal','Even Rs 500 a week adds up. Create a goal on the Savings Goals page.']);else if(saved>0)T.push(['green','You have saved '+fmt(saved),'Keep going! Regular small deposits beat occasional big ones.']);
+if(!mx.length)T.push(['blue','Add some expenses','Tips become more personal once you record this month\u2019s spending.']);
+T.push(['violet','Try the 50/30/20 rule','Aim for about 50% needs, 30% wants and 20% savings from your pocket money.']);
+const S={red:'border-red-400 bg-red-50',amber:'border-amber-400 bg-amber-50',green:'border-emerald-400 bg-emerald-50',blue:'border-blue-400 bg-blue-50',violet:'border-violet-400 bg-violet-50'};
+return d(null,Hd('Smart Saving Tips','Suggestions based on your spending and budget.'),d('grid md:grid-cols-2 gap-4',...T.map((t,i)=>d({className:'card hv p-5 border-l-4 '+S[t[0]],key:i},d('flex items-center gap-2 mb-1 text-violet-700',ic('bulb'),h3('font-semibold text-slate-900',t[1])),pp('text-sm text-slate-600',t[2])))))}
+
+const NAV=[['dash','dash','Dashboard',Dash],['add','plus','Add Expense',AddP],['hist','list','Transactions',Hist],['bud','wallet','Budget',Budget],['goal','target','Savings Goals',Goals],['tips','bulb','Saving Tips',Tips]];
+function App(){const[st,setSt]=useState(load),[pg,setPg]=useState('dash'),[toast,setToast]=useState(null);
+useEffect(()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}},[st]);
+useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(null),3000);return()=>clearTimeout(t)},[toast]);
+const mx=useMemo(()=>st.expenses.filter(e=>e.date.startsWith(CM)),[st.expenses]),spent=sum(mx);
+const c={st,setSt,up:f=>setSt(x=>({...x,...f(x)})),say:(text,ok=true)=>setToast({text,ok}),mx,spent,left:st.budget-spent,saved:sum(st.goals,'saved'),use:st.budget>0?spent/st.budget*100:0,go:setPg};
+const Pg=NAV.find(n=>n[0]===pg)[3];
+return d('min-h-screen md:pl-64',
+h('aside',{className:'hidden md:flex fixed inset-y-0 left-0 w-64 flex-col bg-white border-r border-violet-100 p-5'},d('flex items-center gap-2 mb-8',d('w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-blue-500 text-white flex items-center justify-center',ic('wallet')),d(null,pp('font-bold leading-tight','Student'),pp('font-bold leading-tight text-violet-600','Budget Buddy'))),...NAV.map(n=>bt({key:n[0],onClick:()=>setPg(n[0]),className:'flex items-center gap-3 px-4 py-3 rounded-xl mb-1 text-left transition '+(pg===n[0]?'bg-gradient-to-r from-violet-600 to-blue-500 text-white shadow-md':'text-slate-600 hover:bg-violet-50')},ic(n[1]),n[2]))),
+h('main',{className:'p-4 md:p-8 pb-28 md:pb-8 max-w-6xl mx-auto'},pp('md:hidden font-bold text-violet-700 mb-3','💰 Student Budget Buddy'),d({className:'pg',key:pg},h(Pg,{c}))),
+h('nav',{className:'md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-violet-100 flex justify-around pt-2',style:{paddingBottom:'calc(env(safe-area-inset-bottom,0px) + .5rem)'}},...NAV.map(n=>bt({key:n[0],'aria-label':n[2],onClick:()=>setPg(n[0]),className:'p-2.5 rounded-xl transition '+(pg===n[0]?'bg-violet-600 text-white':'text-slate-500')},ic(n[1])))),
+toast&&d({className:'pg fixed left-1/2 -translate-x-1/2 top-4 z-50 px-4 py-3 rounded-xl shadow-lg text-white text-sm max-w-[90vw] '+(toast.ok?'bg-emerald-600':'bg-red-600'),style:{marginTop:'env(safe-area-inset-top,0px)'},role:'status'},toast.text))}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script></body></html>
