@@ -103,7 +103,13 @@ T.push(['violet','Try the 50/30/20 rule','Aim for about 50% needs, 30% wants and
 const S={red:'border-red-400 bg-red-50',amber:'border-amber-400 bg-amber-50',green:'border-emerald-400 bg-emerald-50',blue:'border-blue-400 bg-blue-50',violet:'border-violet-400 bg-violet-50'};
 return d(null,Hd('Smart Saving Tips','Suggestions based on your spending and budget.'),d('grid md:grid-cols-2 gap-4',...T.map((t,i)=>d({className:'card hv p-5 border-l-4 '+S[t[0]],key:i},d('flex items-center gap-2 mb-1 text-violet-700',ic('bulb'),h3('font-semibold text-slate-900',t[1])),pp('text-sm text-slate-600',t[2])))))}
 
-const NAV=[['dash','dash','Dashboard',Dash],['add','plus','Add Expense',AddP],['hist','list','Transactions',Hist],['bud','wallet','Budget',Budget],['goal','target','Savings Goals',Goals],['tips','bulb','Saving Tips',Tips]];
+function Advisor({c}){const[out,setOut]=useState(''),[busy,setBusy]=useState(false);
+const ask=async()=>{setBusy(true);setOut('');
+try{const r=await fetch('/api/advisor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({budget:c.st.budget,spentByCategory:CATS.map(k=>[k,sum(c.mx.filter(e=>e.category===k))]),goals:c.st.goals.map(g=>({target:g.target,saved:g.saved}))})});
+const j=await r.json();setOut(r.ok?j.text:'Error: '+j.error)}catch(e){setOut('Error: could not get advice.')}setBusy(false)};
+return d(null,Hd('AI Budget Advisor','Get a suggested split. Your budget figures are sent to Google Gemini.'),d('card p-5',bt({className:B1,disabled:busy||!c.st.budget,onClick:ask},busy?'Thinking…':'Get advice'),!c.st.budget&&pp('text-sm text-slate-500 mt-2','Set a monthly budget first.'),out&&pp('mt-4 whitespace-pre-wrap text-sm',out),out&&pp('mt-3 text-xs text-slate-500','AI suggestions can be wrong. Check the numbers yourself.')))}
+
+const NAV=[['dash','dash','Dashboard',Dash],['add','plus','Add Expense',AddP],['hist','list','Transactions',Hist],['bud','wallet','Budget',Budget],['goal','target','Savings Goals',Goals],['tips','bulb','Saving Tips',Tips],['ai','bulb','AI Advisor',Advisor]];
 function App(){const[st,setSt]=useState(load),[pg,setPg]=useState('dash'),[toast,setToast]=useState(null);
 useEffect(()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}},[st]);
 useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(null),3000);return()=>clearTimeout(t)},[toast]);
