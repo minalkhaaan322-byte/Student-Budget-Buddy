@@ -4,8 +4,10 @@ export const config = { path: '/api/advisor' };
 
 export default async function handler(req) {
   if (req.method !== 'POST') return reply({ error: 'Use POST' }, 405);
-  const key = process.env.GEMINI_API_KEY; // set in Netlify, never written in code
-  if (!key) return reply({ error: 'GEMINI_API_KEY is not set' }, 500);
+  // The name is case-sensitive. Don't read GEMINI_API_KEY: Netlify fills that with its own
+  // AI Gateway credential, which Google rejects with "API key not valid".
+  const key = process.env.Gemini_API_Key?.trim();
+  if (!key) return reply({ error: 'Gemini_API_Key is not set' }, 500);
   const data = await req.text();
   if (data.length > 3000) return reply({ error: 'Too much data' }, 400);
 
